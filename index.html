@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finanças no Claude: conecte seus bancos ao Claude pelo Open Finance</title>
+<meta name="description" content="Converse com o Claude sobre seus saldos, faturas e investimentos de todos os bancos, pelo Open Finance. Somente leitura, grátis para uso pessoal e sem terminal: tudo é feito clicando.">
+<link rel="canonical" href="https://financas.mschulz.dev/">
+<meta name="author" content="Mateus Schulz">
+<meta name="theme-color" content="#e9eaec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Finanças no Claude">
+<meta property="og:title" content="Finanças no Claude: pergunte ao Claude sobre o seu dinheiro de verdade">
+<meta property="og:description" content="Conecte seus bancos ao Claude pelo Open Finance, somente leitura, com um servidor só seu. Sem programar e sem terminal.">
+<meta property="og:url" content="https://financas.mschulz.dev/">
+<meta property="og:image" content="https://financas.mschulz.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fluxo: seus bancos, Pluggy, seu servidor na Vercel e Claude.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Finanças no Claude">
+<meta name="twitter:description" content="Pergunte ao Claude sobre seus bancos, cartões e investimentos pelo Open Finance. Somente leitura e sem terminal.">
+<meta name="twitter:image" content="https://financas.mschulz.dev/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://financas.mschulz.dev/#site","url":"https://financas.mschulz.dev/","name":"Finanças no Claude","inLanguage":"pt-BR","publisher":{"@id":"https://mschulz.dev/#me"}},
+{"@type":"Person","@id":"https://mschulz.dev/#me","name":"Mateus Schulz","url":"https://mschulz.dev","jobTitle":"Desenvolvedor de Software","sameAs":["https://github.com/MateusSchulz"]},
+{"@type":"SoftwareSourceCode","name":"financas-claude-mcp","description":"Molde para publicar na Vercel um servidor MCP somente leitura com dados do Open Finance (Meu Pluggy) para o Claude.","codeRepository":"https://github.com/MateusSchulz/financas-claude-mcp","programmingLanguage":"JavaScript","license":"https://opensource.org/licenses/MIT","author":{"@id":"https://mschulz.dev/#me"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Preciso saber programar?","acceptedAnswer":{"@type":"Answer","text":"Não. Tudo é feito clicando, em telas da Pluggy, da Vercel e do Claude. Não há terminal nem código para escrever."}},
+{"@type":"Question","name":"Quanto custa?","acceptedAnswer":{"@type":"Answer","text":"Para uso pessoal, nada: Meu Pluggy, GitHub e o plano Hobby da Vercel são gratuitos. Você só precisa de um plano do Claude que permita adicionar conectores personalizados."}},
+{"@type":"Question","name":"O Claude consegue fazer PIX ou pagar contas?","acceptedAnswer":{"@type":"Answer","text":"Não. O servidor só lê. Não existe nenhuma ferramenta de transferência, PIX ou pagamento no código."}},
+{"@type":"Question","name":"Quem consegue ver os meus dados?","acceptedAnswer":{"@type":"Answer","text":"Os dados passam pela Pluggy, pela sua conta da Vercel e pelo Claude. O servidor é seu e só responde a quem tem o seu token. Quem criou este projeto não tem acesso a nada."}},
+{"@type":"Question","name":"Quais bancos funcionam?","acceptedAnswer":{"@type":"Answer","text":"Os que você conseguir conectar no Meu Pluggy pelo Open Finance. Na nossa montagem, o limite foi de 5 conexões."}},
+{"@type":"Question","name":"Os dados são em tempo real?","acceptedAnswer":{"@type":"Answer","text":"Não. O Meu Pluggy atualiza uma vez por dia. Para forçar a atualização, reconecte o banco em meu.pluggy.ai."}},
+{"@type":"Question","name":"O gerador de token é seguro?","acceptedAnswer":{"@type":"Answer","text":"Sim. A chave é criada no seu navegador, com o gerador criptográfico do próprio navegador, e não é enviada para lugar nenhum. A página só se comunica com o próprio site, e o código está aberto no GitHub."}},
+{"@type":"Question","name":"Como desligo tudo?","acceptedAnswer":{"@type":"Answer","text":"Remova o conector no Claude, apague o projeto na Vercel e desconecte os bancos no Meu Pluggy."}},
+{"@type":"Question","name":"Este projeto é oficial?","acceptedAnswer":{"@type":"Answer","text":"Não. É um projeto independente, sem vínculo com a Anthropic, a Pluggy ou a Vercel. O servidor é o pluggy-mcp-server, de Bruno Pedrazza, com licença MIT."}}
+]}]}
+</script>
+<style>
+/* VOICE everyday tool for money: calm, exact, trustworthy
+   IDEA a precision instrument panel: the data path reads like a scale with readouts
+   PICTURE the full-width data path (bancos, Pluggy, seu servidor, Claude) with the daily-use strip under it
+   COLOUR aluminium ground, black ink, orange pointer for what is yours; night graphite
+   TYPE Geist for everything, Geist Mono for the token
+   LAYOUT title across the top, picture band full width beneath; steps, tool and FAQ in one column; stacks below 720px */
+@font-face{font-family:Geist;src:url(/fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#f1f2f4);--mute:light-dark(#555a62,#a6abb3);--line:light-dark(#cdd0d5,#2f3237);--acc:#ff4f00;--acc-ink:light-dark(#b23300,#ff8a52);--acc-bg:light-dark(#fff1ea,#2a1a12);--ok:light-dark(#1d7a3e,#5fd08a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.2) blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:60px}
+.brand{font-weight:600;text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand i{width:12px;height:12px;border-radius:3px;background:var(--acc);display:inline-block}
+.nav{display:flex;gap:18px;font-size:15px;overflow-x:auto}
+.nav a{text-decoration:none;color:var(--mute);white-space:nowrap}
+.nav a:hover{color:var(--ink)}
+.hero{padding-top:clamp(36px,6vw,72px)}
+h1{font-size:clamp(34px,5.6vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 16px;max-width:15em;text-wrap:balance}
+.lede{font-size:19px;color:var(--mute);max-width:40em;margin:0 0 24px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;font:500 16px Geist,system-ui,sans-serif;text-decoration:none;border:1px solid var(--ink);background:var(--ink);color:var(--panel);cursor:pointer;white-space:nowrap}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn:focus-visible,.field:focus-visible,summary:focus-visible,.nav a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:0;margin:0;font-size:15px;color:var(--mute)}
+.facts li{display:flex;align-items:center;gap:8px}
+.facts svg{flex:none}
+.band{padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(28px,4vw,56px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px)}
+.row-h{font-size:15px;font-weight:600;margin:0 0 12px}
+.flow{display:grid;align-items:stretch;gap:10px;margin-bottom:14px}
+.flow.f4{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr)}
+.flow.f3{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr)}
+.st{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.st b{display:block;font-weight:600;font-size:17px}
+.st span{color:var(--mute);font-size:15px}
+.st.mine{border:2px solid var(--acc);background:var(--acc-bg)}
+.st.mine span{color:var(--acc-ink)}
+.ar{display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.legend{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:4px 0 0}
+.legend i{width:12px;height:12px;border-radius:3px;border:2px solid var(--acc);background:var(--acc-bg);display:inline-block}
+.sep{border:0;border-top:1px solid var(--line);margin:22px 0}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;letter-spacing:-.015em;font-weight:600;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:44em}
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.num{width:36px;height:36px;border-radius:50%;border:2px solid var(--acc);display:flex;align-items:center;justify-content:center;font-weight:600}
+.step h3{font-size:19px;font-weight:600;margin:4px 0 6px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.time{font-size:14px;font-weight:500;color:var(--mute);white-space:nowrap}
+.step p,.step li{margin:0 0 8px}
+.step ul,.step ol{margin:0 0 8px;padding-left:1.2em}
+.warn{color:var(--acc-ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+code{font-family:"Geist Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+.key{font:500 clamp(16px,2.6vw,22px)/1.4 "Geist Mono",ui-monospace,monospace;overflow-wrap:anywhere;margin:0 0 16px;padding:12px 14px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0}
+.gen-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.gen-row label{font-weight:600}
+.gen-row small{display:block;color:var(--mute);font-size:14px}
+.field{grid-column:1/-1;width:100%;font:15px/1.4 "Geist Mono",ui-monospace,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.copied{grid-column:1/-1;color:var(--ok);font-size:14px;min-height:1.4em}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 18px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:600;padding:14px 0;list-style-position:inside}
+.faq details p{margin:0 0 16px;color:var(--mute)}
+footer{border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;padding-top:28px;padding-bottom:40px}
+footer a{color:var(--ink)}
+@media (max-width:720px){
+.nav{display:none}
+.flow.f4,.flow.f3{grid-template-columns:minmax(0,1fr)}
+.ar{height:22px}
+.ar svg{transform:rotate(90deg)}
+.step{grid-template-columns:minmax(0,1fr);gap:8px}
+}
+@media (prefers-reduced-motion:no-preference){.key.fresh{animation:pulse .5s ease-out}@keyframes pulse{from{opacity:.25}to{opacity:1}}}
+</style>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<header class="top">
+<div class="wrap">
+<a class="brand" href="/"><i aria-hidden="true"></i>Finanças no Claude</a>
+<nav class="nav" aria-label="Seções">
+<a href="#como-funciona">Como funciona</a>
+<a href="#passo-a-passo">Passo a passo</a>
+<a href="#gerador-de-token">Gerador de token</a>
+<a href="#perguntas">Perguntas</a>
+<a href="https://github.com/MateusSchulz/financas-claude-mcp">GitHub</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="wrap hero">
+<h1>Pergunte ao Claude sobre o seu dinheiro de verdade</h1>
+<p class="lede">Conecte seus bancos ao Claude pelo Open Finance, em modo somente leitura, com um servidor só seu. Sem programar e sem terminal: tudo é feito clicando.</p>
+<div class="cta">
+<a class="btn" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FMateusSchulz%2Ffinancas-claude-mcp&amp;project-name=financas-mcp&amp;repository-name=financas-mcp&amp;env=PLUGGY_CLIENT_ID,PLUGGY_CLIENT_SECRET,MCP_BEARER_TOKEN,PLUGGY_ITEM_IDS&amp;envDescription=Client%20ID%20e%20Client%20Secret%20da%20Pluggy%2C%20o%20token%20gerado%20para%20o%20conector%20e%20os%20Item%20IDs%20dos%20seus%20bancos%20separados%20por%20v%C3%ADrgula.&amp;envLink=https%3A%2F%2Ffinancas.mschulz.dev%2F%23passo-a-passo">Publicar meu servidor</a>
+<a class="btn sec" href="#passo-a-passo">Ver o passo a passo</a>
+</div>
+<ul class="facts">
+<li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Só leitura: sem PIX nem pagamento</li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Grátis para uso pessoal</li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Código aberto no GitHub</li>
+</ul>
+</section>
+
+<section class="wrap band" id="como-funciona" aria-labelledby="h-como">
+<h2 id="h-como" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Como funciona</h2>
+<div class="panel">
+<p class="row-h">O caminho dos dados</p>
+<div class="flow f4">
+<div class="st"><b>Seus bancos</b><span>você autoriza</span></div>
+<div class="ar" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14"><path d="M1 7h18M14 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="st"><b>Pluggy</b><span>Open Finance</span></div>
+<div class="ar" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14"><path d="M1 7h18M14 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="st mine"><b>Seu servidor</b><span>na sua Vercel</span></div>
+<div class="ar" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14"><path d="M1 7h18M14 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="st"><b>Claude</b><span>você pergunta</span></div>
+</div>
+<p class="legend"><i aria-hidden="true"></i>Fica na sua conta, protegido por um token que só você tem.</p>
+<hr class="sep">
+<p class="row-h">No dia a dia</p>
+<div class="flow f3">
+<div class="st"><b>Você pergunta</b><span>em português</span></div>
+<div class="ar" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14"><path d="M1 7h18M14 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="st mine"><b>Seu servidor</b><span>lê seus bancos</span></div>
+<div class="ar" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14"><path d="M1 7h18M14 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="st"><b>Resposta</b><span>com dados reais</span></div>
+</div>
+</div>
+</section>
+
+<section class="wrap band" id="exemplos" aria-labelledby="h-ex">
+<h2 id="h-ex">O que dá para perguntar</h2>
+<p class="sub">Saldos, extratos, faturas, investimentos e empréstimos de todos os bancos conectados, numa conversa só.</p>
+<div class="asks">
+<p class="ask">"Quanto gastei com mercado em outubro, somando todos os cartões?"</p>
+<p class="ask">"O que tem na fatura que vence em dezembro? Separe compras novas de parcelas antigas."</p>
+<p class="ask">"Quais assinaturas eu pago todo mês e quais subiram de preço?"</p>
+<p class="ask">"Quanto tenho investido hoje, por tipo de aplicação?"</p>
+</div>
+</section>
+
+<section class="wrap band" id="passo-a-passo" aria-labelledby="h-passos">
+<h2 id="h-passos">Passo a passo</h2>
+<p class="sub">Cerca de 1 hora na primeira vez. Use um computador e tenha os apps dos seus bancos no celular, para autorizar o Open Finance.</p>
+<ol class="steps">
+<li class="step"><div class="num" aria-hidden="true">1</div><div>
+<h3>Conecte seus bancos na Pluggy <span class="time">~30 min</span></h3>
+<ol>
+<li>Crie a conta no <a href="https://meu.pluggy.ai">meu.pluggy.ai</a> e conecte seus bancos.</li>
+<li>Crie a conta no <a href="https://dashboard.pluggy.ai">dashboard.pluggy.ai</a>.</li>
+<li><strong class="warn">Antes de criar a aplicação</strong>, vá em <strong>Customize</strong> e adicione o conector <strong>MeuPluggy</strong>. Se pular isso, ele não aparece depois.</li>
+<li>Crie uma <strong>Development Application</strong> e guarde o <strong>Client ID</strong> e o <strong>Client Secret</strong> no seu gerenciador de senhas.</li>
+<li>Abra a aplicação <strong>Demo</strong> e vincule o Meu Pluggy. <strong class="warn">Repita para cada banco</strong>: a Pluggy cria 1 item por banco.</li>
+<li>Clique em <strong>Copiar Item ID</strong> em cada banco e anote. Os Item IDs não são segredo.</li>
+</ol>
+</div></li>
+<li class="step"><div class="num" aria-hidden="true">2</div><div>
+<h3>Crie as contas no GitHub e na Vercel <span class="time">~5 min</span></h3>
+<p>Sem GitHub? Crie em <a href="https://github.com/signup">github.com/signup</a>, é grátis. A conta na Vercel você cria no próximo passo, entrando com o GitHub e escolhendo o plano <strong>Hobby</strong>. Ative a verificação em duas etapas nas duas.</p>
+</div></li>
+<li class="step"><div class="num" aria-hidden="true">3</div><div>
+<h3>Gere o seu token <span class="time">~1 min</span></h3>
+<p>O token é a senha que o Claude usa para falar com o seu servidor. Use o <a href="#gerador-de-token">gerador logo abaixo</a> e guarde o resultado no gerenciador de senhas.</p>
+</div></li>
+<li class="step"><div class="num" aria-hidden="true">4</div><div>
+<h3>Publique com um clique <span class="time">~10 min</span></h3>
+<p>Clique em <strong>Publicar meu servidor</strong>, no topo da página. A Vercel copia o código para a <strong>sua</strong> conta do GitHub e pede 4 campos:</p>
+<div class="scroll"><table>
+<thead><tr><th>Campo</th><th>O que colar</th></tr></thead>
+<tbody>
+<tr><td><code>PLUGGY_CLIENT_ID</code></td><td>Client ID da Development Application</td></tr>
+<tr><td><code>PLUGGY_CLIENT_SECRET</code></td><td>Client Secret da mesma aplicação</td></tr>
+<tr><td><code>MCP_BEARER_TOKEN</code></td><td>A linha <strong>Para a Vercel</strong> do gerador</td></tr>
+<tr><td><code>PLUGGY_ITEM_IDS</code></td><td>Os Item IDs separados por vírgula, sem espaços</td></tr>
+</tbody></table></div>
+<p>Clique em <strong>Deploy</strong> e espere uns 2 minutos. Depois abra <code>https://seu-projeto.vercel.app/mcp</code>: se aparecer <code>unauthorized</code>, está <strong>certo</strong>. Se aparecer <code>server not configured</code>, corrija os campos em <strong>Settings › Environment Variables</strong> e clique em <strong>Redeploy</strong>.</p>
+</div></li>
+<li class="step"><div class="num" aria-hidden="true">5</div><div>
+<h3>Conecte no Claude <span class="time">~5 min</span></h3>
+<ol>
+<li>Em <strong>Conectores</strong>, escolha <strong>Adicionar conector personalizado</strong>.</li>
+<li>URL: <code>https://seu-projeto.vercel.app/mcp</code></li>
+<li>Autenticação: <strong class="warn">sem login</strong>. Não escolha OAuth.</li>
+<li>Cabeçalho: nome <code>Authorization</code>, valor = a linha <strong>Para o Claude</strong> do gerador.</li>
+<li>Numa conversa, peça: <em>"Liste minhas conexões do conector Finanças."</em></li>
+</ol>
+</div></li>
+</ol>
+</section>
+
+<section class="wrap band" id="gerador-de-token" aria-labelledby="h-gen">
+<h2 id="h-gen">Gerador de token</h2>
+<p class="sub">Uma chave nova e aleatória, criada aqui no seu navegador. Ela não é enviada para lugar nenhum.</p>
+<div class="panel">
+<p class="key" id="key" aria-live="polite">gerando...</p>
+<div class="gen-row">
+<div><label for="t-vercel">Para a Vercel</label><small>Campo <code>MCP_BEARER_TOKEN</code></small></div>
+<button type="button" class="btn" id="copy-vercel">Copiar</button>
+<input class="field" id="t-vercel" readonly>
+<span class="copied" id="ok-vercel" aria-live="polite"></span>
+</div>
+<div class="gen-row">
+<div><label for="t-claude">Para o Claude</label><small>Cabeçalho <code>Authorization</code> do conector</small></div>
+<button type="button" class="btn" id="copy-claude">Copiar</button>
+<input class="field" id="t-claude" readonly>
+<span class="copied" id="ok-claude" aria-live="polite"></span>
+</div>
+<div class="cta" style="margin:8px 0 0">
+<button type="button" class="btn sec" id="again">Gerar outro</button>
+</div>
+<p class="sub" style="margin:12px 0 0"><strong class="warn">Não cole o token no chat</strong> nem em mensagens. Se ele vazar, gere outro e troque na Vercel e no Claude.</p>
+</div>
+</section>
+
+<section class="wrap band faq" id="perguntas" aria-labelledby="h-faq">
+<h2 id="h-faq">Perguntas frequentes</h2>
+<details><summary>Preciso saber programar?</summary><p>Não. Tudo é feito clicando, em telas da Pluggy, da Vercel e do Claude. Não há terminal nem código para escrever.</p></details>
+<details><summary>Quanto custa?</summary><p>Para uso pessoal, nada: Meu Pluggy, GitHub e o plano Hobby da Vercel são gratuitos. Você só precisa de um plano do Claude que permita adicionar conectores personalizados.</p></details>
+<details><summary>O Claude consegue fazer PIX ou pagar contas?</summary><p>Não. O servidor só lê. Não existe nenhuma ferramenta de transferência, PIX ou pagamento no código.</p></details>
+<details><summary>Quem consegue ver os meus dados?</summary><p>Os dados passam pela Pluggy, pela sua conta da Vercel e pelo Claude. O servidor é seu e só responde a quem tem o seu token. Quem criou este projeto não tem acesso a nada.</p></details>
+<details><summary>Quais bancos funcionam?</summary><p>Os que você conseguir conectar no Meu Pluggy pelo Open Finance. Na nossa montagem, o limite foi de 5 conexões.</p></details>
+<details><summary>Os dados são em tempo real?</summary><p>Não. O Meu Pluggy atualiza uma vez por dia. Para forçar a atualização, reconecte o banco em meu.pluggy.ai.</p></details>
+<details><summary>O gerador de token é seguro?</summary><p>Sim. A chave é criada no seu navegador, com o gerador criptográfico do próprio navegador, e não é enviada para lugar nenhum. A página só se comunica com o próprio site, e o código está aberto no GitHub.</p></details>
+<details><summary>Como desligo tudo?</summary><p>Remova o conector no Claude, apague o projeto na Vercel e desconecte os bancos no Meu Pluggy.</p></details>
+<details><summary>Este projeto é oficial?</summary><p>Não. É um projeto independente, sem vínculo com a Anthropic, a Pluggy ou a Vercel. O servidor é o pluggy-mcp-server, de Bruno Pedrazza, com licença MIT.</p></details>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<span>Feito por <a href="https://mschulz.dev" rel="author">Mateus Schulz</a></span>
+<span><a href="https://github.com/MateusSchulz/financas-claude-mcp">Molde do servidor</a></span>
+<span><a href="https://github.com/MateusSchulz/financas-claude-site">Código deste site</a></span>
+<span>Servidor: <a href="https://github.com/brunopedrazza/pluggy-mcp-server">pluggy-mcp-server</a></span>
+<span>Projeto independente. Use por sua conta e risco.</span>
+</div>
+</footer>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const novo = () => {
+    const b = new Uint8Array(48);
+    crypto.getRandomValues(b);
+    let s = '';
+    for (const x of b) s += String.fromCharCode(x);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const mostrar = () => {
+    const t = novo();
+    const k = $('key');
+    k.textContent = t;
+    k.classList.remove('fresh'); void k.offsetWidth; k.classList.add('fresh');
+    $('t-vercel').value = t;
+    $('t-claude').value = 'Bearer ' + t;
+    $('ok-vercel').textContent = '';
+    $('ok-claude').textContent = '';
+  };
+  const copiar = async (campo, aviso) => {
+    const el = $(campo);
+    try {
+      await navigator.clipboard.writeText(el.value);
+      $(aviso).textContent = 'Copiado.';
+    } catch (e) {
+      el.focus(); el.select();
+      $(aviso).textContent = 'Texto selecionado: use Ctrl+C (ou Copiar no celular).';
+    }
+  };
+  $('copy-vercel').addEventListener('click', () => copiar('t-vercel', 'ok-vercel'));
+  $('copy-claude').addEventListener('click', () => copiar('t-claude', 'ok-claude'));
+  $('again').addEventListener('click', mostrar);
+  for (const id of ['t-vercel', 't-claude']) $(id).addEventListener('focus', (e) => e.target.select());
+  mostrar();
+}
+</script>
+</body>
+</html>

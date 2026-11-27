@@ -1,0 +1,20 @@
+# Finanças no Claude
+
+> Guia e molde de código aberto para conectar bancos brasileiros ao Claude pelo Open Finance (Meu Pluggy). O servidor MCP é somente leitura (sem PIX, transferência ou pagamento), fica na conta da própria pessoa na Vercel e é publicado com um clique, sem terminal. Gratuito para uso pessoal.
+
+## Páginas
+
+- [Como funciona](https://financas.mschulz.dev/#como-funciona): bancos, Pluggy, servidor do usuário na Vercel e Claude, protegidos por um token.
+- [Passo a passo](https://financas.mschulz.dev/#passo-a-passo): conectar os bancos na Pluggy, criar contas no GitHub e na Vercel, gerar o token, publicar com o botão e adicionar o conector no Claude.
+- [Gerador de token](https://financas.mschulz.dev/#gerador-de-token): cria a chave no navegador, sem enviar para lugar nenhum.
+- [Perguntas frequentes](https://financas.mschulz.dev/#perguntas): custo, segurança, bancos, atualização dos dados.
+
+## Código
+
+- [Molde do servidor](https://github.com/MateusSchulz/financas-claude-mcp): adaptador para a Vercel e botão de deploy (licença MIT).
+- [Código deste site](https://github.com/MateusSchulz/financas-claude-site)
+- [pluggy-mcp-server](https://github.com/brunopedrazza/pluggy-mcp-server): o servidor MCP original, de Bruno Pedrazza (licença MIT).
+
+## Autor
+
+- [Mateus Schulz](https://mschulz.dev), desenvolvedor de software.
